@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Providers;
+
+use App\Http\Middleware\LoadBusinessSettings;
+use App\Models\Branch;
+use App\Models\PosOrder;
+use App\Support\Invoicing\DocumentPdfFonts;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        require_once app_path('Support/helpers.php');
+    }
+
+    public function boot(): void
+    {
+        $livewireTmp = storage_path('app/'.(config('livewire.temporary_file_upload.directory') ?: 'livewire-tmp'));
+        File::ensureDirectoryExists($livewireTmp);
+        DocumentPdfFonts::warmAtBoot();
+
+        Livewire::addPersistentMiddleware([
+            LoadBusinessSettings::class,
+        ]);
+
+        Route::bind('branch', fn (string $value) => Branch::query()->whereKey($value)->firstOrFail());
+        Route::bind('order', fn (string $value) => PosOrder::query()->whereKey($value)->firstOrFail());
+    }
+}
