@@ -22,16 +22,17 @@ class DemoFancyCoffeeSeeder extends Seeder
 
         AuthRoleProvisioner::seedStaffRoles();
 
-        StaffUser::query()->firstOrCreate(
+        $jadMain = Branch::query()->where('code', 'jad-main')->first();
+
+        StaffUser::query()->updateOrCreate(
             ['email' => 'owner@fancy-coffee.test'],
             [
                 'name' => 'Owner',
                 'password' => Hash::make('TestPassword!2026'),
+                'branch_id' => $jadMain?->id,
                 'is_active' => true,
             ],
         )->assignRole('owner');
-
-        $jadMain = Branch::query()->where('code', 'jad-main')->first();
 
         StaffUser::query()->firstOrCreate(
             ['email' => 'cashier@fancy-coffee.test'],
