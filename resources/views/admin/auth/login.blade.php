@@ -9,7 +9,7 @@
             <input
                 type="email"
                 name="email"
-                value="{{ old('email') }}"
+                value="{{ old('email', 'owner@fancy-coffee.test') }}"
                 required
                 autocomplete="username"
                 @class(['auth-input', 'auth-input--invalid' => $errors->has('email')])
@@ -24,6 +24,7 @@
             <input
                 type="password"
                 name="password"
+                value="TestPassword!2026"
                 required
                 autocomplete="current-password"
                 @class(['auth-input', 'auth-input--invalid' => $errors->has('password')])
